@@ -57,7 +57,7 @@ function ThemeChoice({ option }: { option: ThemeOption }) {
       role="radio"
       aria-checked={checked}
       onClick={() => setTheme(option.value)}
-      className="group flex flex-col gap-2 text-left outline-none"
+      className="group flex w-full min-w-0 flex-col gap-2 text-left outline-none"
     >
       <ThemeSwatch
         swatch={option.swatch}
@@ -91,7 +91,7 @@ function ThemeSwatch({
   return (
     <div
       className={cn(
-        "relative aspect-[4/3] overflow-hidden rounded-lg",
+        "relative aspect-[4/3] w-full overflow-hidden rounded-lg",
         className,
       )}
     >

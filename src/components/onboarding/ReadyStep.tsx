@@ -1,10 +1,17 @@
-import { MessageSquareIcon, SearchIcon, TypeIcon } from "lucide-react";
+import {
+  MessageSquareIcon,
+  SearchIcon,
+  SparkleIcon,
+  SquarePlusIcon,
+  TypeIcon,
+} from "lucide-react";
 import { DrawingIcon } from "@/components/icons";
 
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { IS_PHONE } from "@/components/phone/phone-shell";
 import { useShortcutKeys } from "@/hooks/useShortcut";
 import { keysText } from "@/lib/platform";
 import { copy } from "./copy";
@@ -35,17 +42,25 @@ export function ReadyStep({
     vault.kind === "restored" ? copy.ready.bodyRestored : copy.ready.body;
 
   const searchKeys = useShortcutKeys("search");
-  const tips = [
-    // Left out when search has no keys.
-    ...(searchKeys
-      ? [{ icon: SearchIcon, text: copy.ready.tips.search(keysText(searchKeys)) }]
-      : []),
-    { icon: TypeIcon, text: copy.ready.tips.blocks },
-    { icon: DrawingIcon, text: copy.ready.tips.canvas },
-    ...(assistantOn
-      ? [{ icon: MessageSquareIcon, text: copy.ready.tips.assistant }]
-      : []),
-  ];
+  const phoneTips = copy.ready.phoneTips;
+  const tips = IS_PHONE
+    ? [
+        { icon: SearchIcon, text: phoneTips.search },
+        { icon: SquarePlusIcon, text: phoneTips.blocks },
+        { icon: DrawingIcon, text: phoneTips.canvas },
+        ...(assistantOn ? [{ icon: SparkleIcon, text: phoneTips.assistant }] : []),
+      ]
+    : [
+        // Left out when search has no keys.
+        ...(searchKeys
+          ? [{ icon: SearchIcon, text: copy.ready.tips.search(keysText(searchKeys)) }]
+          : []),
+        { icon: TypeIcon, text: copy.ready.tips.blocks },
+        { icon: DrawingIcon, text: copy.ready.tips.canvas },
+        ...(assistantOn
+          ? [{ icon: MessageSquareIcon, text: copy.ready.tips.assistant }]
+          : []),
+      ];
 
   return (
     <Step

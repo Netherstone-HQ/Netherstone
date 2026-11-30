@@ -238,6 +238,9 @@ try {
     await page.getByRole("button", { name: "Skip for now" }).click();
 
     await expect(page.getByRole("heading", { name: "You're all set" })).toBeVisible();
+    // Phone wording, not desktop shortcuts.
+    await expect(page.getByText(/search bar at the top of the main screen/)).toBeVisible();
+    await expect(page.getByText(/Ctrl|far left/)).toHaveCount(0);
     await page.getByRole("button", { name: "Open Netherstone" }).click();
 
     // The phone layout opens on the vault's home.

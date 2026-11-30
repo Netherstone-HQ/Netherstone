@@ -254,6 +254,7 @@ class MainActivity : TauriActivity() {
           "askAllFilesAccess" -> SharedFolders.askAccess(this@MainActivity)
           "pickFolder" -> folderPicker.launch(SharedFolders.DOCUMENTS)
           "setKeyboard" -> setKeyboard(args.getBoolean(0))
+          "setDarkTheme" -> setDarkTheme(args.getBoolean(0))
           else -> Log.w("Netherstone", "No such call on the Android bridge: $method")
         }
       } catch (error: JSONException) {
@@ -351,6 +352,13 @@ class MainActivity : TauriActivity() {
     private fun setKeyboard(shown: Boolean) {
       val controller = WindowCompat.getInsetsController(window, webView)
       if (shown) controller.show(WindowInsetsCompat.Type.ime()) else controller.hide(WindowInsetsCompat.Type.ime())
+    }
+
+    /** Light icons on the system bars over a dark theme, dark ones over a light theme. */
+    private fun setDarkTheme(dark: Boolean) {
+      val controller = WindowCompat.getInsetsController(window, webView)
+      controller.isAppearanceLightStatusBars = !dark
+      controller.isAppearanceLightNavigationBars = !dark
     }
   }
 

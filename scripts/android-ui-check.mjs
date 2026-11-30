@@ -451,6 +451,42 @@ try {
     const zoom = page.getByRole("button", { name: "Zoom to fit the drawing" });
     await expect.poll(async () => parseInt(await zoom.innerText(), 10), { message: "the zoom" }).toBeLessThan(100);
   });
+  // The welcome tour replayed from Settings closes with its X, which sits
+  // below the status bar, and with Back.
+  await step("replay-tour-closes", async () => {
+    const home = page.getByRole("button", { name: "Search this vault" });
+    await expect
+      .poll(async () => {
+        if (await home.isVisible()) return true;
+        await page.getByRole("button", { name: "Back", exact: true }).first().click();
+        return false;
+      }, { message: "home" })
+      .toBe(true);
+    await page.getByRole("button", { name: /^My Vault/ }).click();
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("button", { name: /^About/ }).click();
+    const replay = page.getByRole("button", { name: "Show welcome again" });
+    const close = page.getByRole("button", { name: "Close the welcome tour" });
+
+    await replay.click();
+    await expect(close).toBeVisible();
+    const clear = await close.evaluate((button) => {
+      const statusBar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--safe-area-top"));
+      return statusBar > 0 && button.getBoundingClientRect().top >= statusBar;
+    });
+    if (!clear) throw new Error("The tour's close button is under the status bar");
+    await close.click();
+    await expect(replay).toBeVisible();
+
+    await replay.click();
+    await page.getByRole("button", { name: "Get started" }).click();
+    await expect(page.getByRole("button", { name: /^Create a new vault/ })).toBeVisible();
+    await pressBack();
+    await expect(page.getByRole("button", { name: "Get started" })).toBeVisible();
+    await pressBack();
+    await expect(replay).toBeVisible();
+  });
+
   // A folder in Documents, picked with the system's picker, opens as a vault
   // whose shards stay in that folder.
   await step("vault-in-shared-folder", async () => {

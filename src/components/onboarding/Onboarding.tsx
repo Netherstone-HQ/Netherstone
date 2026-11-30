@@ -1,6 +1,7 @@
 import "./onboarding.css";
 
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { exit, onBackButtonPress } from "@tauri-apps/api/app";
 import { XIcon } from "lucide-react";
 
 import { WindowTitleBar } from "@/components/WindowTitleBar";
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Hint } from "@/components/ui/tooltip";
 import { openEditorFile } from "@/lib/open-editor-file";
 import { IS_PHONE } from "@/components/phone/phone-shell";
-import { IS_MOBILE } from "@/lib/platform";
+import { IS_ANDROID, IS_MOBILE } from "@/lib/platform";
 import { cn } from "@/lib/utils";
 import { useSettingsStore } from "@/store/settings";
 import { useSyncStore } from "@/store/sync";
@@ -62,6 +63,22 @@ export function Onboarding({
     setStep(index <= 0 ? "welcome" : steps[index - 1]);
   }
 
+  // Android's Back steps back through the tour, then closes a replayed tour
+  // or leaves the app.
+  const onSystemBack = useRef(() => {});
+  onSystemBack.current = () => {
+    if (step !== "welcome") back();
+    else if (onClose) onClose();
+    else void exit();
+  };
+  useEffect(() => {
+    if (!IS_ANDROID) return;
+    const listening = onBackButtonPress(() => onSystemBack.current()).catch(() => null);
+    return () => {
+      void listening.then((listener) => listener?.unregister());
+    };
+  }, []);
+
   async function chooseVault(choice: VaultChoice) {
     const sync = useSyncStore.getState();
     if (sync.vaultPath !== choice.path) await sync.load(choice.path);
@@ -101,8 +118,12 @@ export function Onboarding({
         <Hint label={copy.common.close} side="bottom">
           <Button
             variant="ghost"
-            size="icon-sm"
-            className="tauri-no-drag absolute top-1.5 left-2 z-20 text-muted-foreground"
+            size={IS_PHONE ? "icon-lg" : "icon-sm"}
+            className={cn(
+              "tauri-no-drag absolute z-20 text-muted-foreground",
+              // On a phone, under the status bar and clear of the step dots.
+              IS_PHONE ? "top-safe-top right-4 mt-3" : "top-1.5 left-2",
+            )}
             aria-label={copy.common.close}
             onClick={onClose}
           >

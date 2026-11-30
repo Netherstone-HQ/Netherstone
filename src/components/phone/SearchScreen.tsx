@@ -212,7 +212,7 @@ function ChipRow({
   const { filter, unusedOnly } = typed;
   const isGallery = filter?.kind === "images" || filter?.kind === "voice";
   return (
-    <div className="flex shrink-0 gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none]">
+    <div className="scrollbar-hide flex shrink-0 gap-2 overflow-x-auto px-4 pb-3">
       {filter ? (
         <Chip
           active

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Drives the Android app on an emulator the way a person would, from the
-// welcome tour through shards, export, trash, shares and Open with.
+// welcome tour through shards, export, trash, shares, Open with and drawings.
 //
 //   APK=app.apk node scripts/android-ui-check.mjs out
 //
@@ -35,6 +35,8 @@ const OPENED_NOTE = "opened-note.md";
 const OPENED_TEXT = "opened from another app";
 // How long a finger takes to drag out a shape, in ms.
 const DRAG_MS = 400;
+// A width in drawing px no phone screen shows at 100%.
+const WIDE_SHAPE = 4000;
 // A vault in a folder other apps can open, and a shard already in it.
 const SHARED_VAULT = "Netherstone check";
 const SHARED_VAULT_DIR = `/sdcard/Documents/${SHARED_VAULT}`;
@@ -198,6 +200,7 @@ async function saveFailure(label) {
 
 let vault;
 let shardFile;
+let drawingName;
 try {
   if (await shell(`pm list packages ${PACKAGE}`)) await shell(`pm uninstall ${PACKAGE}`);
   log("install", APK);
@@ -423,6 +426,27 @@ try {
     await page.getByRole("button", { name: "Done", exact: true }).click();
     await expect(page.getByRole("button", { name: "Edit", exact: true })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Drawing tools" })).toBeHidden();
+    drawingName = name;
+  });
+
+  // A drawing wider than the screen opens to look at, fitted to the screen.
+  await step("drawing-opens-fitted", async () => {
+    await page.getByRole("button", { name: "Back", exact: true }).first().click();
+    await expect(page.getByRole("button", { name: "Search this vault" })).toBeVisible();
+    await page.evaluate(
+      async ({ file, width }) => {
+        const { invoke } = window.__TAURI_INTERNALS__;
+        const before = await invoke("read_drawing_file", { filePath: file });
+        const scene = JSON.parse(before);
+        for (const element of scene.elements) element.width = width;
+        await invoke("save_drawing_file", { filePath: file, content: JSON.stringify(scene), expectedContent: before });
+      },
+      { file: `${vault}/${drawingName}.excalidraw`, width: WIDE_SHAPE },
+    );
+    await page.getByRole("button", { name: new RegExp(`^${drawingName}`) }).first().click();
+    await expect(page.getByRole("button", { name: "Edit", exact: true })).toBeVisible();
+    const zoom = page.getByRole("button", { name: "Zoom to fit the drawing" });
+    await expect.poll(async () => parseInt(await zoom.innerText(), 10), { message: "the zoom" }).toBeLessThan(100);
   });
   // A folder in Documents, picked with the system's picker, opens as a vault
   // whose shards stay in that folder.

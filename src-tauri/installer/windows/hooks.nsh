@@ -108,48 +108,81 @@ FunctionEnd
   ${EndIf}
 !macroend
 
-; An update starts while the app is still exiting, and Restart Manager reports
-; an exiting app as one the installer may not close (tauri-apps/tauri#16277).
-; So an update waits for the app to be gone before Tauri's check runs.
-!define NETHERSTONE_EXIT_POLL_MS 250
-!define NETHERSTONE_EXIT_POLLS 80
+; An AI app that runs as administrator starts Netherstone's MCP server as
+; administrator too, and the installer isn't allowed to close it. So the
+; installer asks the servers to quit themselves (mcp/quit_signal.rs; keep the
+; event's name in step), and if one still holds the app, says what to close.
+!define NETHERSTONE_QUIT_MCP_EVENT "Local\Netherstone.QuitMcpServers"
+; SYNCHRONIZE | EVENT_MODIFY_STATE
+!define NETHERSTONE_EVENT_ACCESS 0x00100002
+!define NETHERSTONE_QUIT_POLL_MS 100
+!define NETHERSTONE_QUIT_POLLS 50
+!define NETHERSTONE_HELD_BY_ADMIN "Netherstone is open as administrator, probably through an AI app. Close that app, then try again."
+
+; Sets $0 to 1 when a process the installer can't close has the app open.
+!macro NETHERSTONE_HELD_BY_ADMIN_CHECK
+  StrCpy $0 0
+  !insertmacro RestartManager_StartSession $4
+  ${If} $4 != ""
+    !insertmacro RestartManager_RegisterFile $4 "$INSTDIR\${MAINBINARYNAME}.exe"
+    ${If} $0 = 0
+      System::Call 'RSTRTMGR::RmGetList(i r4, *i .r1, *i .r2, p 0, *i .r3) i .r0'
+      ${If} $0 = ${ERROR_MORE_DATA}
+        IntOp $0 $3 & ${RmRebootReasonPermissionDenied}
+        ${IfThen} $0 <> 0 ${|} StrCpy $0 1 ${|}
+      ${Else}
+        StrCpy $0 0
+      ${EndIf}
+    ${Else}
+      StrCpy $0 0
+    ${EndIf}
+    !insertmacro RestartManager_EndSession $4
+  ${EndIf}
+!macroend
 
 !macro NSIS_HOOK_PREINSTALL
-  ${If} $UpdateMode = 1
-    Push $0
-    Push $1
-    Push $2
-    Push $3
-    Push $4
-    Push $5
-    StrCpy $5 0
+  Push $0
+  Push $1
+  Push $2
+  Push $3
+  Push $4
+  Push $5
+  System::Call 'kernel32::OpenEventW(i ${NETHERSTONE_EVENT_ACCESS}, i 0, w "${NETHERSTONE_QUIT_MCP_EVENT}") p .r5'
+  ${If} $5 P<> 0
+    System::Call 'kernel32::SetEvent(p r5)'
+    StrCpy $1 0
     ${Do}
-      StrCpy $4 0
-      !insertmacro RestartManager_StartSession $4
-      ${If} $4 == ""
-        ${Break}
-      ${EndIf}
-      !insertmacro RestartManager_RegisterFile $4 "$INSTDIR\${MAINBINARYNAME}.exe"
+      Push $1
+      !insertmacro NETHERSTONE_HELD_BY_ADMIN_CHECK
+      Pop $1
       ${If} $0 = 0
-        System::Call 'RSTRTMGR::RmGetList(i r4, *i .r1, *i .r2, p 0, *i .r3) i .r0'
-      ${EndIf}
-      !insertmacro RestartManager_EndSession $4
-      ${If} $0 <> ${ERROR_MORE_DATA}
         ${Break}
       ${EndIf}
-      IntOp $5 $5 + 1
-      ${If} $5 >= ${NETHERSTONE_EXIT_POLLS}
+      IntOp $1 $1 + 1
+      ${If} $1 >= ${NETHERSTONE_QUIT_POLLS}
         ${Break}
       ${EndIf}
-      Sleep ${NETHERSTONE_EXIT_POLL_MS}
+      Sleep ${NETHERSTONE_QUIT_POLL_MS}
     ${Loop}
-    Pop $5
-    Pop $4
-    Pop $3
-    Pop $2
+    ; New servers started after the update mustn't quit.
+    System::Call 'kernel32::ResetEvent(p r5)'
+    System::Call 'kernel32::CloseHandle(p r5)'
+  ${EndIf}
+  !insertmacro NETHERSTONE_HELD_BY_ADMIN_CHECK
+  StrCpy $1 $0
+  Pop $5
+  Pop $4
+  Pop $3
+  Pop $2
+  ${If} $1 = 1
     Pop $1
     Pop $0
+    IfSilent 0 +2
+    Abort
+    Abort "${NETHERSTONE_HELD_BY_ADMIN}"
   ${EndIf}
+  Pop $1
+  Pop $0
 !macroend
 
 ; This file is read before Tauri defines MAINBINARYNAME, so only the macro,

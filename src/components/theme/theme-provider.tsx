@@ -2,6 +2,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { useEffect, useSyncExternalStore } from "react";
 
+import { androidBridge } from "@/lib/android-bridge";
 import { IS_MOBILE } from "@/lib/platform";
 import { useSettingsStore } from "@/store/settings";
 import type { ThemePreference } from "@/store/settings";
@@ -42,6 +43,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     root.classList.add(mode);
     // Built-in controls, such as scrollbars and media controls, follow too.
     root.style.colorScheme = mode;
+    androidBridge()?.setDarkTheme(mode === "dark");
 
     // Named themes recolor the light or dark tokens.
     if (isNamedTheme(theme)) root.dataset.theme = theme;

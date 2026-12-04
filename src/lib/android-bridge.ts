@@ -23,6 +23,8 @@ export interface AndroidBridge {
   openAppSettings(): void;
   /** Shows or hides the keyboard; focus and the caret stay. */
   setKeyboard(shown: boolean): void;
+  /** Matches the system bars' icons to the app's light or dark theme. */
+  setDarkTheme(dark: boolean): void;
   /** Offers an export to share (see `shareExportPath`) to other apps. */
   shareFile(path: string, mimeType: string): void;
   /** Opens the print screen with an export's print page; geometry is JSON. */
@@ -97,6 +99,7 @@ function connect(port: AndroidPort): AndroidBridge {
     insets: () => ask("insets"),
     openAppSettings: () => tell("openAppSettings"),
     setKeyboard: (shown) => tell("setKeyboard", shown),
+    setDarkTheme: (dark) => tell("setDarkTheme", dark),
     shareFile: (path, mimeType) => tell("shareFile", path, mimeType),
     printPage: (html, jobName, geometry) =>
       tell("printPage", html, jobName, geometry),

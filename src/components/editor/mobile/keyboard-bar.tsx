@@ -442,7 +442,7 @@ export function KeyboardBar() {
               aria-label="Formatting"
               className="flex h-12 items-center"
             >
-              <div className="flex min-w-0 flex-1 items-center overflow-x-auto pl-1 [scrollbar-width:none]">
+              <div className="scrollbar-hide flex min-w-0 flex-1 items-center overflow-x-auto pl-1">
                 <BarButton
                   label="Undo"
                   disabled={!canUndo}

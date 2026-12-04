@@ -108,6 +108,50 @@ FunctionEnd
   ${EndIf}
 !macroend
 
+; An update starts while the app is still exiting, and Restart Manager reports
+; an exiting app as one the installer may not close (tauri-apps/tauri#16277).
+; So an update waits for the app to be gone before Tauri's check runs.
+!define NETHERSTONE_EXIT_POLL_MS 250
+!define NETHERSTONE_EXIT_POLLS 80
+
+!macro NSIS_HOOK_PREINSTALL
+  ${If} $UpdateMode = 1
+    Push $0
+    Push $1
+    Push $2
+    Push $3
+    Push $4
+    Push $5
+    StrCpy $5 0
+    ${Do}
+      StrCpy $4 0
+      !insertmacro RestartManager_StartSession $4
+      ${If} $4 == ""
+        ${Break}
+      ${EndIf}
+      !insertmacro RestartManager_RegisterFile $4 "$INSTDIR\${MAINBINARYNAME}.exe"
+      ${If} $0 = 0
+        System::Call 'RSTRTMGR::RmGetList(i r4, *i .r1, *i .r2, p 0, *i .r3) i .r0'
+      ${EndIf}
+      !insertmacro RestartManager_EndSession $4
+      ${If} $0 <> ${ERROR_MORE_DATA}
+        ${Break}
+      ${EndIf}
+      IntOp $5 $5 + 1
+      ${If} $5 >= ${NETHERSTONE_EXIT_POLLS}
+        ${Break}
+      ${EndIf}
+      Sleep ${NETHERSTONE_EXIT_POLL_MS}
+    ${Loop}
+    Pop $5
+    Pop $4
+    Pop $3
+    Pop $2
+    Pop $1
+    Pop $0
+  ${EndIf}
+!macroend
+
 ; This file is read before Tauri defines MAINBINARYNAME, so only the macro,
 ; filled in later, uses it.
 !macro NSIS_HOOK_POSTUNINSTALL

@@ -57,7 +57,7 @@ function ThemeChoice({ option }: { option: ThemeOption }) {
       role="radio"
       aria-checked={checked}
       onClick={() => setTheme(option.value)}
-      className="group flex flex-col gap-2 text-left outline-none"
+      className="group flex w-full min-w-0 flex-col items-stretch gap-2 text-left outline-none"
     >
       <ThemeSwatch
         swatch={option.swatch}

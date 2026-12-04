@@ -374,28 +374,31 @@
         @apply font-sans;
     }
 
-    /* Custom scrollbar styling */
-    * {
-        scrollbar-width: thin;
-        scrollbar-color: var(--scrollbar-thumb) transparent;
-    }
+    /* Custom scrollbar styling. Touch screens keep their own, which only
+       show while scrolling. */
+    @media (pointer: fine) {
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: var(--scrollbar-thumb) transparent;
+        }
 
-    *::-webkit-scrollbar {
-        width: 8px;
-        height: 8px;
-    }
+        *::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
 
-    *::-webkit-scrollbar-track {
-        background: transparent;
-    }
+        *::-webkit-scrollbar-track {
+            background: transparent;
+        }
 
-    *::-webkit-scrollbar-thumb {
-        background: var(--scrollbar-thumb);
-        border-radius: 4px;
-    }
+        *::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 4px;
+        }
 
-    *::-webkit-scrollbar-thumb:hover {
-        background: var(--scrollbar-thumb-hover);
+        *::-webkit-scrollbar-thumb:hover {
+            background: var(--scrollbar-thumb-hover);
+        }
     }
 }
 
@@ -767,6 +770,9 @@
    Android the app sets both sizes; elsewhere the browser's safe areas stand in. */
 @utility pt-safe-top {
     padding-top: var(--safe-area-top, env(safe-area-inset-top));
+}
+@utility top-safe-top {
+    top: var(--safe-area-top, env(safe-area-inset-top));
 }
 @utility pb-safe-bottom {
     padding-bottom: var(--safe-area-bottom, env(safe-area-inset-bottom));

@@ -119,6 +119,14 @@ export const copy = {
       /** Only when the assistant is on. */
       assistant: "Open the assistant with the chat button in the top bar.",
     },
+    /** The same tips on a phone, each next to the button it names. */
+    phoneTips: {
+      search: "Search all your shards from the search bar at the top of the main screen.",
+      blocks: "Add lists, tables, pictures and more with the Insert button above the keyboard.",
+      canvas: "Start a drawing with the drawing button at the bottom of the main screen.",
+      /** Only when the assistant is on. */
+      assistant: "Open the AI assistant with the sparkle button at the top of a shard.",
+    },
     /** Offered for vaults that didn't just get the guide. */
     addGuide: "Add the Start here guide to this vault",
     finish: "Open Netherstone",

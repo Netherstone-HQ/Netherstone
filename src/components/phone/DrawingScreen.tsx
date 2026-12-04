@@ -47,6 +47,9 @@ const TOOLS = [
 
 type ToolType = (typeof TOOLS)[number]["type"];
 
+/** Excalidraw's zoom at 100%, the most a drawing opens at. */
+const ACTUAL_SIZE = 1;
+
 const SAVE_TEXT: Record<SaveState, string> = {
   saved: "Saved",
   saving: "Saving…",
@@ -72,11 +75,26 @@ export function DrawingScreen() {
   const [tool, setTool] = useState<string>("selection");
   const [zoom, setZoom] = useState(1);
 
-  // An empty drawing is there to be drawn in.
+  // Once the drawing has loaded, an empty one is there to be drawn in and
+  // any other is fitted to the screen.
   useEffect(() => {
     if (!api) return;
-    if (api.getSceneElements().length === 0) setEditing(true);
+    let opened = false;
+    const open = () => {
+      opened = true;
+      if (api.getSceneElements().length === 0) {
+        setEditing(true);
+      } else {
+        api.scrollToContent(undefined, {
+          fitToViewport: true,
+          maxZoom: ACTUAL_SIZE,
+          animate: false,
+        });
+      }
+    };
+    if (!api.getAppState().isLoading) open();
     return api.onChange((_elements, appState) => {
+      if (!opened) open();
       setTool(appState.activeTool.type);
       setZoom(appState.zoom.value);
     });

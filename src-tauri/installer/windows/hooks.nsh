@@ -117,7 +117,7 @@ FunctionEnd
 !define NETHERSTONE_EVENT_ACCESS 0x00100002
 !define NETHERSTONE_QUIT_POLL_MS 100
 !define NETHERSTONE_QUIT_POLLS 50
-!define NETHERSTONE_HELD_BY_ADMIN "Netherstone is open as administrator, probably through an AI app. Close that app, then try again."
+!define NETHERSTONE_HELD_BY_ADMIN "Netherstone can't update while it's running as administrator, most likely through an AI app. Close that app, or the administrator copy of Netherstone, then try again."
 
 ; Sets $0 to 1 when a process the installer can't close has the app open.
 !macro NETHERSTONE_HELD_BY_ADMIN_CHECK

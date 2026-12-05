@@ -10,8 +10,8 @@ use windows::Win32::Security::Authorization::{
 };
 use windows::Win32::Security::{PSECURITY_DESCRIPTOR, SECURITY_ATTRIBUTES};
 use windows::Win32::System::Threading::{
-    CREATE_EVENT_MANUAL_RESET, CreateEventExW, EVENT_MODIFY_STATE, INFINITE, SYNCHRONIZE,
-    WaitForSingleObject,
+    CREATE_EVENT_MANUAL_RESET, CreateEventExW, EVENT_MODIFY_STATE, INFINITE,
+    SYNCHRONIZATION_SYNCHRONIZE, WaitForSingleObject,
 };
 use windows::core::{PCWSTR, w};
 
@@ -50,7 +50,7 @@ fn wait_for_signal() -> windows::core::Result<()> {
             Some(&attributes),
             EVENT_NAME,
             CREATE_EVENT_MANUAL_RESET,
-            (SYNCHRONIZE | EVENT_MODIFY_STATE).0,
+            (SYNCHRONIZATION_SYNCHRONIZE | EVENT_MODIFY_STATE).0,
         )
     };
     unsafe {

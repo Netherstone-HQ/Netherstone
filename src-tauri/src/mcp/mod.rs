@@ -5,6 +5,8 @@
 //! ready-made prompts. It does nothing while "Connect your AI apps" is off.
 
 pub mod commands;
+#[cfg(windows)]
+mod quit_signal;
 
 use crate::ai_vaults::{self, Way};
 use crate::db::settings::{self, KnownVault};
@@ -434,6 +436,8 @@ impl ServerHandler for Server {
 
 /// Runs the server until the AI app that started it closes the connection.
 pub fn run() -> Result<(), String> {
+    #[cfg(windows)]
+    quit_signal::quit_when_asked();
     // Only messages run here; the tools run on the blocking pool.
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()

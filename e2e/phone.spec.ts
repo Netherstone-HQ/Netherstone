@@ -31,6 +31,18 @@ test("a folder opens a shard on its own screen, and Back steps out again", async
   await expect(page.getByRole("button", { name: "Search this vault" })).toBeVisible();
 });
 
+test("a heading that opens a shard has no space above it; later headings keep theirs", async ({ page }) => {
+  await mockVault(page, {
+    files: { ...FILES, "Start here.md": "# Start here\n\nWhat this vault is for.\n\n# Next\n\nMore.\n" },
+    nested: true,
+  });
+  await page.getByRole("button", { name: /^Start here/ }).click();
+  const headings = page.locator("[data-slate-editor] h1");
+  await expect(headings).toHaveCount(2);
+  await expect(headings.first()).toHaveCSS("margin-top", "0px");
+  await expect(headings.last()).not.toHaveCSS("margin-top", "0px");
+});
+
 test("+ makes an Untitled shard, next to one already called that, and opens it", async ({ page }) => {
   await mockVault(page, { files: { ...FILES, "Untitled.md": "Shopping list\n" }, nested: true });
   await page.getByRole("button", { name: "New shard", exact: true }).click();

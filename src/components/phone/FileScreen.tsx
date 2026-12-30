@@ -52,7 +52,7 @@ export function FileScreen() {
             </p>
           </div>
         </PhoneTopBar>
-        <div className="relative flex min-h-0 flex-1">
+        <div className="phone-shard relative flex min-h-0 flex-1">
           <EditorOrVersion />
         </div>
       </PhoneFrame>
@@ -85,7 +85,7 @@ export function FileScreen() {
           <EllipsisVerticalIcon />
         </PhoneIconButton>
       </PhoneTopBar>
-      <div className="relative flex min-h-0 flex-1">
+      <div className="phone-shard relative flex min-h-0 flex-1">
         <EditorOrVersion />
       </div>
     </PhoneFrame>
